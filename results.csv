@@ -1,0 +1,18 @@
+spec,model,auc,acc,precision,recall,top20
+Main (safe),Logistic regression,0.783,0.73,0.679,0.574,0.411
+Main (safe),Decision tree,0.781,0.743,0.727,0.54,0.402
+Main (safe),Random forest,0.805,0.747,0.763,0.503,0.406
+Main (safe),Gradient boosting,0.808,0.75,0.741,0.544,0.417
++ parking,Logistic regression,0.798,0.737,0.69,0.581,0.415
++ parking,Gradient boosting,0.826,0.755,0.741,0.565,0.423
++ deposit,Logistic regression,0.806,0.756,0.8,0.493,0.437
++ deposit,Gradient boosting,0.826,0.763,0.769,0.553,0.436
++ country,Logistic regression,0.827,0.761,0.766,0.552,0.428
++ country,Gradient boosting,0.84,0.768,0.773,0.567,0.433
++ booking_changes,Logistic regression,0.789,0.737,0.692,0.58,0.412
++ booking_changes,Gradient boosting,0.817,0.751,0.747,0.539,0.421
++ all four suspects,Logistic regression,0.855,0.774,0.812,0.542,0.447
++ all four suspects,Gradient boosting,0.862,0.785,0.789,0.606,0.445
+"Main, duplicates removed",Logistic regression,0.746,0.73,0.648,0.341,0.393
+"Main, duplicates removed",Gradient boosting,0.767,0.738,0.64,0.409,0.402
+"Trained w/o duplicates, full test",Gradient boosting,0.796,0.73,0.745,0.46,0.392

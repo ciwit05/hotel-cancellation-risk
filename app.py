@@ -18,12 +18,19 @@ from sklearn.preprocessing import OrdinalEncoder
 
 st.set_page_config(page_title="Booking Cancellation Risk", page_icon="🏨", layout="wide")
 
-TEAL, AMBER = "#0f3b3a", "#e6b04a"
+OCEAN, SAND, TERRA, SEA = "#2f6f8f", "#e2a868", "#b04a33", "#3f7f6a"
+TEAL, AMBER = OCEAN, SAND  # chart colours used below
 st.markdown(f"""
 <style>
-h1, h2, h3 {{ color: {TEAL}; }}
-div[data-testid="stMetricValue"] {{ color: {TEAL}; }}
-.band {{ padding: 0.9rem 1.1rem; border-radius: 10px; color: white; font-size: 1.05rem; }}
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+body, p, label, li, td, th, input, textarea, button p, summary p {{ font-family: 'Nunito', sans-serif; }}
+h1, h2, h3, h4 {{ color: {OCEAN}; font-family: 'Nunito', sans-serif !important; font-weight: 700 !important; }}
+div[data-testid="stMetricValue"] {{ color: {TERRA}; font-weight: 700; }}
+.band {{ padding: 0.9rem 1.2rem; border-radius: 18px; font-size: 1.05rem; }}
+.hero {{ background: {OCEAN}; color: #fdf8ef; padding: 1.4rem 1.8rem; border-radius: 18px; margin-bottom: 1.2rem; }}
+.hero h1 {{ color: #fdf8ef !important; margin: 0; font-size: 2.2rem; }}
+.hero p {{ color: #d7ecf3; margin: 0.3rem 0 0; }}
+button[data-baseweb="tab"] p {{ font-weight: 600; }}
 </style>""", unsafe_allow_html=True)
 
 DATA = "clean_hotels.csv"
@@ -59,11 +66,12 @@ def load_and_train():
 
 
 def band(p):
+    """Returns band name, background colour, text colour and the recommended action."""
     if p >= HIGH:
-        return "High", "#b23a2e", "Ask for a deposit or prepayment, and count it in the overbooking buffer."
+        return "High", TERRA, "#fff7ef", "Ask for a deposit or prepayment, and count it in the overbooking buffer."
     if p >= LOW:
-        return "Medium", AMBER, "Send a confirmation reminder 7–14 days before arrival."
-    return "Low", "#2e7d5b", "No action needed. Treat it as a firm booking."
+        return "Medium", SAND, "#3d2a10", "Send a confirmation reminder 7–14 days before arrival."
+    return "Low", SEA, "#f2fbf7", "No action needed. Treat it as a firm booking."
 
 
 def build_row(inp):
@@ -86,10 +94,11 @@ def build_row(inp):
 model, test, options, base_rate = load_and_train()
 
 # ---------------------------------------------------------------- header
-st.title("Booking Cancellation Risk")
-st.caption("For hotel revenue managers: score each booking's chance of cancelling, so deposits and "
-           "overbooking are based on the booking itself rather than on averages. Model trained on "
-           "2015–16 arrivals at a Lisbon city hotel and an Algarve resort, and tested on 2017.")
+st.markdown('<div class="hero"><h1>Front Desk · Booking Cancellation Risk</h1>'
+            "<p>For hotel revenue managers: score each booking's chance of cancelling, so deposits and "
+            "overbooking are based on the booking itself rather than on averages. Trained on 2015–16 "
+            "arrivals at a Lisbon city hotel and an Algarve resort, tested on 2017.</p></div>",
+            unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs(["① Score a booking", "② Review an arrivals list", "③ How reliable is it?"])
 
@@ -138,7 +147,7 @@ with tab1:
                days_in_waiting_list=waiting, adr=adr, total_of_special_requests=requests,
                has_agent=int(has_agent), has_company=int(has_company))
     p = model.predict_proba(build_row(inp))[0, 1]
-    name, colour, action = band(p)
+    name, colour, ink, action = band(p)
     pct_rank = (test.risk < p).mean()
 
     with right:
@@ -147,7 +156,7 @@ with tab1:
         m1.metric("Chance this booking cancels", f"{p:.0%}",
                   f"{(p - base_rate) * 100:+.0f} pts vs. average of {base_rate:.0%}", delta_color="inverse")
         m2.metric("Riskier than", f"{pct_rank:.0%}", "of 2017 bookings", delta_color="off")
-        st.markdown(f'<div class="band" style="background:{colour}"><b>{name} risk.</b> {action}</div>',
+        st.markdown(f'<div class="band" style="background:{colour};color:{ink}"><b>{name} risk.</b> {action}</div>',
                     unsafe_allow_html=True)
 
         st.markdown("#### What would change the risk?")
@@ -171,11 +180,11 @@ with tab1:
             what_if("Guest is a repeat customer", is_repeated_guest=1, previous_bookings_not_canceled=max(prev_ok, 1))
         lv = pd.DataFrame(levers, columns=["Change", "Risk"])
         lv["Difference"] = lv.Risk - p
-        chart = alt.Chart(lv).mark_bar(cornerRadiusEnd=3).encode(
+        chart = alt.Chart(lv).mark_bar(cornerRadiusEnd=6).encode(
             x=alt.X("Difference:Q", title="Change in risk (percentage points)",
                     axis=alt.Axis(format="+.0%")),
             y=alt.Y("Change:N", sort="x", title=None, axis=alt.Axis(labelLimit=260)),
-            color=alt.condition("datum.Difference > 0", alt.value("#b23a2e"), alt.value(TEAL)),
+            color=alt.condition("datum.Difference > 0", alt.value(TERRA), alt.value(OCEAN)),
             tooltip=[alt.Tooltip("Change"), alt.Tooltip("Risk", format=".0%", title="New risk")],
         ).properties(height=230)
         st.altair_chart(chart, width="stretch")
